@@ -213,6 +213,24 @@ const WithContent = ({
   const showPageList = pages.length > 1 || (pages.length === 1 && (pages[0]?.title ?? "").trim() !== "");
   const hasPreviousPage = activePageIndex > 0;
   const hasNextPage = activePageIndex < pages.length - 1;
+  const contentRef = React.useRef<HTMLDivElement>(null);
+
+  // Scroll content to top when page changes
+  React.useEffect(() => {
+    if (contentRef.current) {
+      // Find the scrollable parent container
+      let scrollableParent: HTMLElement | null = contentRef.current.parentElement;
+      while (scrollableParent) {
+        const overflowY = window.getComputedStyle(scrollableParent).overflowY;
+        if (overflowY === "auto" || overflowY === "scroll") {
+          scrollableParent.scrollTop = 0;
+          break;
+        }
+        scrollableParent = scrollableParent.parentElement;
+      }
+    }
+  }, [activePageIndex]);
+
   const downloadableFiles: FileDownloadInfo[] = [];
   for (const f of contentFiles) {
     if (f.download_url && !f.external_link_url)
@@ -302,6 +320,7 @@ const WithContent = ({
       <PurchaseInfoProvider value={purchaseInfo}>
         <MediaUrlsProvider value={mediaUrlsValue}>
           <IsMobileAppViewProvider value={props.is_mobile_app_web_view}>
+            <div ref={contentRef}>
             {content.rich_content_pages !== null ? (
               activePage ? (
                 <ContentFilesProvider value={contentFiles}>
@@ -331,6 +350,7 @@ const WithContent = ({
               <DownloadFileList content_items={content.content_items} />
             ) : null}
           </IsMobileAppViewProvider>
+            </div>
         </MediaUrlsProvider>
       </PurchaseInfoProvider>
 
